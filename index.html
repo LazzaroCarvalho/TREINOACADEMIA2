@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treino - Recomposição Corporal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Nova Paleta Premium Dark Mode */
+            --bg-color: #0f172a;        /* Slate 900 */
+            --surface-color: #1e293b;   /* Slate 800 */
+            --primary-color: #0ea5e9;   /* Sky 500 */
+            --primary-glow: rgba(14, 165, 233, 0.4);
+            --text-primary: #f8fafc;    /* Slate 50 */
+            --text-secondary: #94a3b8;  /* Slate 400 */
+            --border-color: #334155;    /* Slate 700 */
+            --success-color: #10b981;   /* Emerald 500 */
+            --danger-color: #ef4444;    /* Red 500 */
+            
+            /* Cores das Categorias */
+            --color-fb: #f59e0b;        /* Amber */
+            --color-cardio: #0ea5e9;    /* Sky */
+            --color-rest: #64748b;      /* Slate */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--surface-color), #0f172a);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: linear-gradient(to right, #0ea5e9, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            background-color: var(--bg-color);
+            padding: 15px 20px;
+            gap: 12px;
+            scrollbar-width: none;
+            position: sticky;
+            top: 76px;
+            z-index: 99;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        
+        .tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background-color: var(--surface-color);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: scale(1.05);
+        }
+
+        .workout-container {
+            padding: 20px;
+            display: none;
+            animation: fadeSlideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .workout-container.active {
+            display: block;
+        }
+
+        .day-title {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        /* Progresso */
+        .progress-wrapper {
+            background: var(--surface-color);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-container {
+            background-color: var(--bg-color);
+            height: 8px;
+            width: 100%;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #0ea5e9);
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Cards de Exercício */
+        .exercise-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exercise-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: transparent;
+            transition: background-color 0.3s ease;
+        }
+
+        .exercise-card.fb::before { background-color: var(--color-fb); }
+        .exercise-card.cardio::before { background-color: var(--color-cardio); }
+        .exercise-card.rest::before { background-color: var(--color-rest); }
+
+        /* Badge Numérico */
+        .number-badge {
+            width: 32px;
+            height: 32px;
+            background-color: var(--bg-color);
+            color: var(--text-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .exercise-details {
+            flex-grow: 1;
+        }
+
+        .exercise-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .exercise-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Checkbox Customizado */
+        .exercise-card input[type="checkbox"] {
+            display: none;
+        }
+
+        .custom-check {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .custom-check::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.2s bounce;
+        }
+
+        /* Estado Concluído */
+        .exercise-card.completed {
+            background-color: rgba(16, 185, 129, 0.05);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .exercise-card.completed::before {
+            background-color: var(--success-color);
+        }
+
+        .exercise-card.completed .number-badge {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .exercise-card.completed .exercise-name {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .exercise-card.completed .custom-check {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .exercise-card.completed .custom-check::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Botão Reset */
+        .reset-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            margin-top: 30px;
+            background-color: transparent;
+            color: var(--danger-color);
+            border: 1px dashed var(--danger-color);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:active {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Recomposição Corporal</h1>
+    </header>
+
+    <div class="tabs" id="tabsContainer">
+        </div>
+
+    <main id="appContainer">
+        </main>
+
+    <script>
+        const workoutData = [
+            {
+                id: 1, day: "Segunda", title: "Treino A - Força", type: "fb",
+                exercises: [
+                    { name: "Supino Reto (Máq/Smith)", sets: "3", reps: "8-10" },
+                    { name: "Crucifixo Crossover", sets: "3", reps: "12" },
+                    { name: "Puxada Alta (Neutra)", sets: "3", reps: "10" },
+                    { name: "Remada Baixa (Triângulo)", sets: "3", reps: "12" },
+                    { name: "Agachamento Máquina", sets: "3", reps: "10" },
+                    { name: "Cadeira Extensora", sets: "3", reps: "12-15" },
+                    { name: "Desenvolvimento Máquina", sets: "3", reps: "10" },
+                    { name: "Elevação Lateral Halter", sets: "3", reps: "12-15" },
+                    { name: "Rosca Alternada Halter", sets: "3", reps: "10-12" },
+                    { name: "Rosca Direta Cross", sets: "3", reps: "12" },
+                    { name: "Tríceps Pulley", sets: "3", reps: "12" },
+                    { name: "Tríceps Corda", sets: "3", reps: "12" }
+                ]
+            },
+            {
+                id: 2, day: "Terça", title: "Cardio & Acessórios", type: "cardio",
+                exercises: [
+                    { name: "Caminhada Inclinada", sets: "1", reps: "40 min" },
+                    { name: "Manguito Rotador (Ext)", sets: "3", reps: "15" },
+                    { name: "Panturrilha", sets: "4", reps: "15-20" },
+                    { name: "Rosca Inversa Cross", sets: "3", reps: "12-15" },
+                    { name: "Flexão de Punho", sets: "3", reps: "15" },
+                    { name: "Abdominal Infra", sets: "3", reps: "15" },
+                    { name: "Prancha Isométrica", sets: "3", reps: "Máx" }
+                ]
+            },
+            {
+                id: 3, day: "Quarta", title: "Treino B - Detalhes", type: "fb",
+                exercises: [
+                    { name: "Voador Peitoral Máquina", sets: "3", reps: "12" },
+                    { name: "Superior Peito Cross", sets: "3", reps: "12" },
+                    { name: "Puxada Alta Supinada", sets: "3", reps: "10" },
+                    { name: "Remada Unilateral", sets: "3", reps: "12" },
+                    { name: "Leg Press 45°", sets: "3", reps: "12" },
+                    { name: "Mesa Flexora", sets: "3", reps: "10-12" },
+                    { name: "Elevação Frontal", sets: "3", reps: "12" },
+                    { name: "Manguito Rotador (Ext)", sets: "3", reps: "15" },
+                    { name: "Rosca Martelo Halter", sets: "3", reps: "12" },
+                    { name: "Rosca Concentrada", sets: "3", reps: "10-12" },
+                    { name: "Tríceps Testa Cross", sets: "3", reps: "12" },
+                    { name: "Tríceps Coice Cross", sets: "3", reps: "12" }
+                ]
+            },
+            {
+                id: 4, day: "Quinta", title: "Cardio & Acessórios", type: "cardio",
+                exercises: [
+                    { name: "Caminhada Inclinada", sets: "1", reps: "40 min" },
+                    { name: "Panturrilha", sets: "4", reps: "15-20" },
+                    { name: "Rosca Inversa Cross", sets: "3", reps: "12-15" },
+                    { name: "Flexão de Punho", sets: "3", reps: "15" },
+                    { name: "Abdominal Infra", sets: "3", reps: "15" },
+                    { name: "Prancha Isométrica", sets: "3", reps: "Máx" }
+                ]
+            },
+            {
+                id: 5, day: "Sexta", title: "Treino C - Final", type: "fb",
+                exercises: [
+                    { name: "Inferior Peito Cross", sets: "3", reps: "12" },
+                    { name: "Interior Peito Halter", sets: "3", reps: "12" },
+                    { name: "Puxada Alta Pronada", sets: "3", reps: "10" },
+                    { name: "Remada Máq Aberta", sets: "3", reps: "12" },
+                    { name: "Cadeira Flexora", sets: "3", reps: "12" },
+                    { name: "Cadeira Abd/Adutora", sets: "3", reps: "15" },
+                    { name: "Elevação Lateral Cross", sets: "3", reps: "12" },
+                    { name: "Desenvolvimento Halter", sets: "3", reps: "10" },
+                    { name: "Rosca Direta Cross", sets: "3", reps: "12" },
+                    { name: "Rosca Martelo Halter", sets: "3", reps: "12" },
+                    { name: "Tríceps Corda", sets: "3", reps: "12" },
+                    { name: "Tríceps Pulley", sets: "3", reps: "12" }
+                ]
+            },
+            {
+                id: 6, day: "Sábado", title: "Cardio & Acessórios", type: "cardio",
+                exercises: [
+                    { name: "Caminhada Inclinada", sets: "1", reps: "40 min" },
+                    { name: "Panturrilha", sets: "4", reps: "15-20" },
+                    { name: "Rosca Inversa Cross", sets: "3", reps: "12-15" },
+                    { name: "Flexão de Punho", sets: "3", reps: "15" },
+                    { name: "Abdominal Infra", sets: "3", reps: "15" },
+                    { name: "Prancha Isométrica", sets: "3", reps: "Máx" }
+                ]
+            },
+            {
+                id: 0, day: "Domingo", title: "Descanso Total", type: "rest",
+                exercises: [
+                    { name: "Recuperação Sistema Nervoso", sets: "-", reps: "Off" },
+                    { name: "Alongamento Leve (Opção)", sets: "1", reps: "10 min" }
+                ]
+            }
+        ];
+
+        const tabsContainer = document.getElementById('tabsContainer');
+        const appContainer = document.getElementById('appContainer');
+
+        function init() {
+            renderUI();
+            let currentDay = new Date().getDay();
+            switchTab(currentDay);
+        }
+
+        function renderUI() {
+            workoutData.forEach(data => {
+                // Abas
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn';
+                btn.innerText = data.day;
+                btn.onclick = () => switchTab(data.id);
+                btn.id = `tab-${data.id}`;
+                tabsContainer.appendChild(btn);
+
+                // Container
+                const container = document.createElement('div');
+                container.className = 'workout-container';
+                container.id = `workout-${data.id}`;
+
+                // Header e Progresso
+                let htmlContent = `
+                    <h2 class="day-title">${data.title}</h2>
+                    <div class="progress-wrapper">
+                        <div class="progress-header">
+                            <span>Progresso</span>
+                            <span id="progress-text-${data.id}">0%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="progress-${data.id}"></div>
+                        </div>
+                    </div>
+                `;
+
+                // Exercícios
+                data.exercises.forEach((ex, index) => {
+                    const storageKey = `ex_${data.id}_${index}`;
+                    const isChecked = localStorage.getItem(storageKey) === 'true' ? 'checked' : '';
+                    const completedClass = isChecked ? 'completed' : '';
+
+                    // Transformado em uma label para clique global no card
+                    htmlContent += `
+                        <label class="exercise-card ${data.type} ${completedClass}" id="card_${storageKey}">
+                            <div class="number-badge">${index + 1}</div>
+                            <div class="exercise-details">
+                                <div class="exercise-name">${ex.name}</div>
+                                <div class="exercise-meta">
+                                    <span>Séries: <b>${ex.sets}</b></span> • 
+                                    <span>Reps: <b>${ex.reps}</b></span>
+                                </div>
+                            </div>
+                            <div class="custom-check-wrapper">
+                                <input type="checkbox" id="${storageKey}" ${isChecked} onchange="toggleExercise('${storageKey}', ${data.id})">
+                                <div class="custom-check"></div>
+                            </div>
+                        </label>
+                    `;
+                });
+
+                htmlContent += `<button class="reset-btn" onclick="resetDay(${data.id})">↻ Reiniciar Treino de Hoje</button>`;
+
+                container.innerHTML = htmlContent;
+                appContainer.appendChild(container);
+                
+                updateProgress(data.id);
+            });
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.workout-container').forEach(cont => cont.classList.remove('active'));
+
+            const activeBtn = document.getElementById(`tab-${id}`);
+            if(activeBtn) {
+                activeBtn.classList.add('active');
+                tabsContainer.scrollTo({
+                    left: activeBtn.offsetLeft - 20,
+                    behavior: 'smooth'
+                });
+            }
+            document.getElementById(`workout-${id}`).classList.add('active');
+        }
+
+        function toggleExercise(key, dayId) {
+            const checkbox = document.getElementById(key);
+            const card = document.getElementById(`card_${key}`);
+            
+            localStorage.setItem(key, checkbox.checked);
+            
+            if (checkbox.checked) {
+                card.classList.add('completed');
+            } else {
+                card.classList.remove('completed');
+            }
+            
+            updateProgress(dayId);
+        }
+
+        function updateProgress(dayId) {
+            const dayData = workoutData.find(d => d.id === dayId);
+            let total = dayData.exercises.length;
+            let completed = 0;
+
+            dayData.exercises.forEach((_, index) => {
+                if (localStorage.getItem(`ex_${dayId}_${index}`) === 'true') {
+                    completed++;
+                }
+            });
+
+            const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+            document.getElementById(`progress-${dayId}`).style.width = `${percentage}%`;
+            document.getElementById(`progress-text-${dayId}`).innerText = `${percentage}%`;
+        }
+
+        function resetDay(dayId) {
+            if(confirm("Tem certeza que deseja zerar o progresso deste treino?")) {
+                const dayData = workoutData.find(d => d.id === dayId);
+                dayData.exercises.forEach((_, index) => {
+                    const key = `ex_${dayId}_${index}`;
+                    localStorage.removeItem(key);
+                    const checkbox = document.getElementById(key);
+                    if(checkbox) {
+                        checkbox.checked = false;
+                        document.getElementById(`card_${key}`).classList.remove('completed');
+                    }
+                });
+                updateProgress(dayId);
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
